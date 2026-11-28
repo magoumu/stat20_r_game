@@ -2,13 +2,26 @@
 # campus.R and combat.R read these. Add or rebalance content here, not there.
 # All rows and numbers below are EXAMPLES to show the format. Replace them.
 
-# How many events the walk has before SPD changes it. See campus_length().
-# 1 only keeps the prototype short. Raise it before taking events away for SPD.
-BASE_EVENTS <- 1L
+# How many events the walk has. Must be at least length(EVENT_TYPES), since
+# every walk has one event of each type. See pick_event_type().
+BASE_EVENTS <- 10L
 
 # The three event types and how likely each one is. See pick_event_type().
 EVENT_TYPES   <- c("hostile", "choice", "shop")
 EVENT_WEIGHTS <- c(0.5,       0.4,      0.1)
+
+# One hostile event is skipped for every SHORTCUT_SPD of the player's spd,
+# but never the last one. A skipped event prints one of SHORTCUT_MESSAGES
+# instead. See campus_shortcuts() and add_shortcuts().
+SHORTCUT_SPD <- 100L
+SHORTCUT_MESSAGES <- c(
+  "You found a shortcut behind the Court of Sciences. Nothing in sight.",
+  "A staff member in a golf cart offered you a ride past the monsters.",
+  "You cut through the Life Sciences building while the hallway was empty.",
+  "A Bruin Bus pulled up just in time. You rode past the danger.",
+  "You moved so fast the monster on Bruin Walk never noticed you.",
+  "You took the bridge over Westwood Plaza and avoided the crowd below."
+)
 
 # Chance that a flee attempt works, before LUCK. See fight() in combat.R.
 FLEE_CHANCE <- 0.5
@@ -53,13 +66,14 @@ monsters <- data.frame(
 )
 
 # The buff and debuff table for campus events.
-# type is "buff" or "debuff". Won fights give a random buff, fleeing gives
-# a random debuff, and choice events name their effects in choice_events.
+# type is "+" for a buff or "-" for a debuff. Won fights give a random buff,
+# fleeing gives a random debuff, and choice events name their effects in
+# choice_events.
 # The STAT_COLS columns are changes added to the player by apply_effect().
 # LUCK changes their size for choice events and fleeing. See luck_scale().
 campus_buffs <- data.frame(
   name        = c("Adrenaline Rush", "Lucky Penny", "Twisted Ankle", "Midterm Dread", "Free Food", "Sudden Rain"),
-  type        = c("buff",            "buff",        "debuff",        "debuff",        "buff",      "debuff"),
+  type        = c("+",               "+",           "-",             "-",             "+",         "-"),
   description = c(
     "Your heart is pounding. You hit harder.",
     "Heads up on Bruin Walk. Things go your way.",
@@ -81,15 +95,45 @@ campus_buffs <- data.frame(
 # them, see CHOICES_SHOWN. effect_1 is what option_1 does, and so on.
 # Every effect must match a campus_buffs$name.
 choice_events <- data.frame(
-  prompt   = c("A cloaked figure blocks Bruin Walk and holds out a flyer."),
-  option_1 = c("Walk around them"),
-  option_2 = c("Ask what the club does"),
-  option_3 = c("Sprint past"),
-  option_4 = c("Take the flyer and read it"),
-  effect_1 = c("Lucky Penny"),
-  effect_2 = c("Adrenaline Rush"),
-  effect_3 = c("Twisted Ankle"),
-  effect_4 = c("Midterm Dread")
+  prompt   = c(
+    "A cloaked figure blocks Bruin Walk and holds out a flyer.",
+    "The food truck line by Ackerman wraps around the building.",
+    "Dark clouds roll over Royce Hall. A student drops a stack of textbooks.",
+    "Something is howling at the bottom of the Janss Steps.",
+    "A study group in Kerckhoff waves you over."
+  ),
+  option_1 = c(
+    "Walk around them",
+    "Grab a free sample",
+    "Help them pick up the books",
+    "Take the steps two at a time",
+    "Join them for a minute"
+  ),
+  option_2 = c(
+    "Ask what the club does",
+    "Hop the planter to skip the line",
+    "Ask what they are studying for",
+    "Shout back at it",
+    "Take the leftover pizza they offer"
+  ),
+  option_3 = c(
+    "Sprint past",
+    "Check your phone while you wait",
+    "Keep walking, it probably won't rain",
+    "Stop for a snack from your bag",
+    "Call heads or tails on their coin flip"
+  ),
+  option_4 = c(
+    "Take the flyer and read it",
+    "Pick up the coin by the trash can",
+    "Race the storm to the next building",
+    "Stop to look at the view",
+    "Slip out the side door"
+  ),
+  effect_1 = c("Lucky Penny",     "Free Food",     "Lucky Penny",     "Twisted Ankle",   "Midterm Dread"),
+  effect_2 = c("Adrenaline Rush", "Twisted Ankle", "Midterm Dread",   "Adrenaline Rush", "Free Food"),
+  effect_3 = c("Twisted Ankle",   "Midterm Dread", "Sudden Rain",     "Free Food",       "Lucky Penny"),
+  effect_4 = c("Midterm Dread",   "Lucky Penny",   "Adrenaline Rush", "Sudden Rain",     "Sudden Rain")
 )
 
 # Stop when this file is sourced if an event names an effect that is not
@@ -98,6 +142,21 @@ stopifnot(choice_events$effect_1 %in% campus_buffs$name,
           choice_events$effect_2 %in% campus_buffs$name,
           choice_events$effect_3 %in% campus_buffs$name,
           choice_events$effect_4 %in% campus_buffs$name)
+
+# event_choice() shows exactly one debuff and the rest buffs, so every
+# event needs two buffs and two debuffs, in any order.
+for (i in seq_len(nrow(choice_events))) {
+  effects <- unlist(choice_events[i, paste0("effect_", 1:4)])
+  types <- campus_buffs$type[match(effects, campus_buffs$name)]
+  if (sum(types == "+") != 2L || sum(types == "-") != 2L) {
+    stop("choice_events row ", i, " needs two buffs and two debuffs.")
+  }
+}
+rm(i, effects, types)
+
+# How many random shop_items rows one campus shop puts on sale. See
+# event_shop().
+SHOP_ITEMS_SHOWN <- 3L
 
 # One row per item a campus shop can sell. cost is paid from player$money.
 # The STAT_COLS columns are changes added to the player by apply_effect().

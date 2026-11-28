@@ -33,6 +33,20 @@ STAT_COLS <- c("hp", "max_hp", "atk", "def", "spd", "luck")
 # A placeholder for Texts & Numbers to set.
 LUCK_STEP <- 0.05
 
+# main.R: Whether pause() waits for Enter after a scene-setting line, so the
+# text does not all arrive at once. Set it to FALSE to skip every pause.
+PAUSE_FOR_ENTER <- TRUE
+
+# main.R: Wait until the player presses Enter. Outside an interactive
+# session readline() returns at once, so Rscript runs are not held up.
+# Return: nothing.
+pause <- function() {
+  if (PAUSE_FOR_ENTER) {
+    readline("Press Enter to continue...")
+  }
+  invisible(NULL)
+}
+
 # main.R: Shared player state. Agree on new fields as a group.
 # The starting numbers are placeholders for Texts & Numbers to set.
 new_player <- function() {
@@ -75,8 +89,16 @@ ask_choice <- function(options, show = rep(TRUE, length(options))) {
 # main.R: Print the player's current stats and money.
 # Input: player. Return: nothing, it only prints.
 show_status <- function(player) {
-  # TODO: print hp / max_hp, atk, def, spd, luck, and money,
-  #       then the names in player$inventory and player$buffs.
+  # Empty lists print as "none" instead of a blank.
+  list_or_none <- function(x) if (length(x) > 0L) paste(x, collapse = ", ") else "none"
+
+  cat("\nHP ", player$hp, "/", player$max_hp,
+      " | ATK ", player$atk, " | DEF ", player$def,
+      " | SPD ", player$spd, " | LUCK ", player$luck,
+      " | $", player$money, "\n", sep = "")
+  cat("Inventory: ", list_or_none(player$inventory), "\n", sep = "")
+  cat("Buffs: ", list_or_none(player$buffs), "\n", sep = "")
+
   invisible(NULL)
 }
 
@@ -96,11 +118,11 @@ apply_effect <- function(player, effect, scale = 1) {
 
 # main.R: How much LUCK changes the size of a buff or debuff.
 # Used for choice events (campus.R) and the flee debuff (combat.R).
-# Input: player. type = "buff" or "debuff", as in campus_buffs$type.
+# Input: player. type = "+" (buff) or "-" (debuff), as in campus_buffs$type.
 # Return: one number to pass to apply_effect() as scale.
 luck_scale <- function(player, type) {
   shift <- LUCK_STEP * player$luck
-  if (type == "debuff") {
+  if (type == "-") {
     shift <- -shift
   }
 
@@ -122,13 +144,45 @@ luck_check <- function(player, base_chance) {
 # Cost-0 prep perks are paid for with the prep round, so they must not repeat.
 # Return: the updated player list.
 run_shop <- function(player, items) {
-  # NOTE: rows with consumable = TRUE are used later, in a fight, by
-  #       use_item() in combat.R. For those, only add the name to
-  #       player$inventory here and do NOT call apply_effect().
-  # TODO: list each item with its cost and description, plus a "Leave" option.
-  #       On a purchase: check player$money, subtract the cost, call
-  #       apply_effect(), and add the item name to player$inventory.
-  player
+  # Hide cost-0 perks the player already has. Everything else can be bought
+  # again, for example a second First Aid Kit.
+  owned_free <- items$cost == 0L & items$name %in% player$inventory
+  options <- c(paste0(items$name, " ($", items$cost, "): ", items$description),
+               "Leave")
+  show <- c(!owned_free, TRUE)
+
+  cat("You have $", player$money, ".\n", sep = "")
+
+  repeat {
+    choice <- ask_choice(options, show)
+    if (choice == length(options)) {
+      return(player)
+    }
+
+    item <- items[choice, ]
+    if (item$cost > player$money) {
+      cat("You cannot afford ", item$name, ". You have $", player$money,
+          ".\n", sep = "")
+      next
+    }
+
+    player$money <- player$money - item$cost
+    player$inventory <- c(player$inventory, item$name)
+
+    # Consumable rows are used later, in a fight, by use_item() in combat.R,
+    # so their stats are not added now.
+    if (item$consumable) {
+      cat("You bought ", item$name, ". It is in your inventory.\n", sep = "")
+    } else {
+      before <- player
+      player <- apply_effect(player, item)
+      cat("You bought ", item$name, ".\n", sep = "")
+      show_stat_change(before, player)
+    }
+    cat("You have $", player$money, " left.\n", sep = "")
+
+    return(player)
+  }
 }
 
 # main.R: Connect the phases and pass the updated player forward.

@@ -30,11 +30,22 @@ The player statistic is composed of following **INTEGERS!!!**:
 - money: most useful in prep phase as campus shops are rare.
 
 HP and ATK are the key fight rounds, HP deduction is modulated by high DEF
-SPD determines how many rounds until finale, LUCK determines flee success rate and possibility of getting buff over debuff in type 2 event.
+SPD lets the player skip campus fights (see Campus Phase), LUCK determines flee success rate and the size of buffs and debuffs in type 2 events.
 
 ### Updating Player
 
-The current idea is to update the player object with an 
+Every stat change goes through `apply_effect(player, row, scale)` in `main.R`. `row` is one row of `prep_perks`, `campus_buffs`, or `shop_items`, and its `STAT_COLS` columns are added to the player, rounded to integers. Afterwards hp is kept between 0 and `max_hp`. `scale` is 1 (as written) except for choice-event effects and flee debuffs, where `luck_scale()` makes buffs bigger and debuffs smaller.
+
+- Names go into `player$inventory` (items and perks) or `player$buffs` (campus buffs and debuffs).
+- `show_status(player)` prints hp, atk, def, spd, luck, money, inventory, and buffs.
+
+**Shops** (`run_shop()`, shared by prep locations and campus shops):
+
+- Lists each item with its cost and description, plus "Leave". At most one purchase per visit.
+- Too expensive: says so and asks again.
+- `consumable = TRUE`: only added to the inventory. Its stats apply when it is used in a fight (`use_item()`), and then it is removed.
+- `consumable = FALSE`: stats apply right away, and the change is printed.
+- Cost-0 prep perks already owned are hidden. Paid items can be bought again.
 
 ### Prep (i.e., Hill) Phase
 
@@ -52,12 +63,29 @@ Texts & Numbers: TBD, TBD
 
 Coding: Michael
 
-The campus phase is a series of random events that pulls from a predefined event library (`campus_data.R`), with 3 modes
-1) P=50% hostile (`combat.R`): fight() or flee() with round-based, random damage; win = +buff.
-        - Fight is random sample() that exchanges damage between player and monster until one party dies.
-        - Flee guarantee not die but guarantees a random debuff, magnitude modulated by luck.
-2) P=40% choice events (2 buff and 2 debuff choices each, of which only 2 will be available unless player gets a prep phase perk where 3 choices will be available).
-3) P=10% - rare campus shops.
+The campus phase is a series of random events that pulls from a predefined event library (`campus_data.R`), with 3 modes. The weights are `EVENT_WEIGHTS` = 50/40/10, but the walk rules below change the actual shares. Measured over 10,000 simulated walks of 10 events:
+
+| Type | Weight | Actual share (spd 100) |
+| :--- | :---: | :---: |
+| Hostile | 50% | 37% fights + 10% shortcuts |
+| Choice | 40% | 38% |
+| Shop | 10% | 15% |
+
+1) Hostile (`combat.R`): fight() or flee() with round-based, random damage.
+        - Win: + the monster's `reward_money` and one random buff, as written (not scaled by luck).
+        - Flee: never kills, but gives one random debuff, made smaller by luck.
+2) Choice events: each event has 2 buff and 2 debuff options. The player sees 2 (3 with the Fortune Cookie perk). **Exactly one shown option is a debuff**, so the perk raises the chance of a buff from 1/2 to 2/3. Options are shuffled and only their text is shown; the effect is revealed after the choice.
+3) Shops: a vendor sells a random `SHOP_ITEMS_SHOWN` of `shop_items` through `run_shop()`.
+
+**Walk length and SPD** (`run_campus()`):
+
+- The walk is always `BASE_EVENTS` (now 10) events long, planned before the first event. The player's stats, the walk length, and an "Event i of n" header are printed.
+- Every walk has at least one event of each type, and the first event is never a shop.
+- SPD: one hostile event is skipped per `SHORTCUT_SPD` (100) of spd, rounded down. The skipped event prints a random `SHORTCUT_MESSAGES` line instead, and still counts as an event. The last fight is never skipped. SPD changes during the walk do not change the shortcuts.
+- Monsters and choice events are dealt without repeats until each has come up once.
+- Every intro line (walk, shortcut, monster, choice prompt, shop, finale) waits for Enter. Set `PAUSE_FOR_ENTER <- FALSE` in `main.R` to turn this off.
+
+**NEEDS BALANCING:** A walk currently has about 3.8 choice events, which is a lot for a library of only 5 (they start repeating). Shops also come up more often than their 10% weight, because every walk must have one. Tune `BASE_EVENTS`, `EVENT_WEIGHTS`, and `SHORTCUT_SPD`, or add more `choice_events`.
 
 ### Finale is basically a large hostile fight where you fight two people at the same time
 
@@ -66,7 +94,7 @@ Texts & Numbers: TBD
 Coding: TBD
 
 
-#### (1) Hostile: combat.R Behavior
+### combat.R Behavior for all Fights
 
 How a fight works:
 

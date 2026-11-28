@@ -12,6 +12,7 @@ run_finale <- function(player) {
   # TODO: print every bosses$intro, then pass the whole table at once:
   #       fight(player, bosses).
   cat("", finale_intro, sep = "\n")
+  pause()
   boss <- bosses[nrow(bosses), ]
   # There is nowhere to flee from MS4000A, so the outcome is "win" or "loss".
   fight(player, boss, can_flee = FALSE)

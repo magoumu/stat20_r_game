@@ -143,11 +143,11 @@ fight <- function(player, enemy, can_flee = TRUE) {
 # The player never dies from fleeing but always gets one random debuff.
 # Input: player who just fled. Return: the updated player list.
 flee <- function(player) {
-  debuffs <- campus_buffs[campus_buffs$type == "debuff", ]
+  debuffs <- campus_buffs[campus_buffs$type == "-", ]
   debuff <- debuffs[sample(nrow(debuffs), 1), ]
 
   before <- player
-  player <- apply_effect(player, debuff, luck_scale(player, "debuff"))
+  player <- apply_effect(player, debuff, luck_scale(player, "-"))
   # Fleeing never kills, whatever the debuff does to hp.
   player$hp <- max(1L, player$hp)
   player$buffs <- c(player$buffs, debuff$name)
