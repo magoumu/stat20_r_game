@@ -49,13 +49,13 @@ Every stat change goes through `apply_effect(player, row, scale)` in `main.R`. `
 
 ### Prep (i.e., Hill) Phase
 
-Texts & Numbers: TBD
+Texts & Numbers: Joy
 
-Coding: TBD
+Coding: Joy
 
 The prep phase on the hill is a directory of locations + items. Therefore, we separate defined events (`prep_data.R`) from the prep actor file.
 
-Prep Locations: TBD, written example items in BPlate, De Neve, BFit, CVS.
+Prep Locations: BPlate, De Neve, BFit, CVS.
 
 ### Campus Phase
 
@@ -184,7 +184,7 @@ We develop prep and campus first. Texts & Numbers should be one person's job whi
 
 |Phase|Texts & Numbers|Coder|
 | :--- | :---: | ---: |
-|prep|TBD|TBD|
+|prep|Joy|Joy|
 |campus-combat|TBD|Michael|
 |campus-other|TBD|Michael|
 |finale|TBD|TBD|

@@ -5,15 +5,12 @@
 # prep.R: Run the whole prep phase.
 # Input: player. Return: the updated player list.
 run_prep <- function(player) {
-  # TEMPORARY body moved from the main.R prototype.
-  # TODO: show_status(player) so the player sees their starting money.
-  #       Repeat PREP_ROUNDS times: offer prep_locations$location plus
-  #       "Head to campus" with ask_choice(), then visit_location().
-  
+  #show status
   show_status(player)
   
   cat("\nYou start on the Hill.\n")
   
+  #Repeat for player to prepare
   for (i in seq_len(PREP_ROUNDS)){
     cat("Prep round", i, "of", PREP_ROUNDS, "\n")
     choices <- c(prep_locations$location, "Head straight to campus.")
@@ -37,9 +34,6 @@ run_prep <- function(player) {
 # Input: player. location = one value of prep_locations$location.
 # Return: the updated player list.
 visit_location <- function(player, location) {
-  # TODO: print the location's description, pick the prep_perks rows
-  #       for this location, and pass them to run_shop().
-  
   #Find the related description
   location_info <- prep_locations[prep_locations$location == location]
   
