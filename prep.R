@@ -42,19 +42,19 @@ run_prep <- function(player) {
 # Return: the updated player list.
 visit_location <- function(player, location) {
   #Find the related description
-  location_info <- prep_locations[prep_locations$location == location]
+  location_info <- prep_locations[prep_locations$location == location, ]
   
   #print the location
   cat(location_info$description)
   
   #Find items available at that location
   available_items <- prep_perks[prep_perks$location == location, ]
-  cat(available_items)
   
   #Let the player shop
   player <- run_shop(player, available_items)
-  player
+ 
   
   cat("\nYour current status:\n")
   show_status(player)
+  player
 }

@@ -31,9 +31,47 @@ run_finale_quiz <- function(player) {
   player
 }
 
+#Add a final chance for using items before the final-Junyi
+run_final_preparation <- function(player) {
+  cat("\n--- OUTSIDE MS4000A ---\n")
+  cat("The hallway lights go out behind you, one by one.\n")
+  cat("Under the door, the projector flickers. The clock inside ticks twice, then stops.\n")
+  cat("You have a bad feeling about this. You stop to check your supplies.\n")
+  show_status(player)
+
+  consumables <- c(
+    prep_perks$name[prep_perks$consumable],
+    shop_items$name[shop_items$consumable]
+  )
+
+  if (!any(player$inventory %in% consumables)) {
+    cat("There is nothing to use. You take a breath and reach for the door.\n")
+    pause()
+    return(player)
+  }
+
+  cat("You have time to use one item before you go in.\n")
+
+  repeat {
+    choice <- ask_choice(c("Use an item", "Save your supplies and go in"))
+
+    if (choice == 2L) {
+      cat("You zip up your bag and push open the door.\n")
+      return(player)
+    }
+
+    result <- use_item(player)
+
+    if (result$used) {
+      cat("You put your bag away and push open the door.\n")
+      return(result$player)
+    }
+  }
+}
 # Input: player returned by run_campus().
 # Output: the existing fight() result, list(player = ..., outcome = ...).
 run_finale <- function(player) {
+  player <- run_final_preparation(player)  #Added line-Junyi
   cat("\n--- FINALE: THE FINAL EXAM OF SURVIVAL ---\n")
   for (line in finale_intro) {
     cat(line, "\n")

@@ -184,6 +184,7 @@ We develop prep and campus first. Texts & Numbers should be one person's job whi
 
 |Phase|Texts & Numbers|Coder|
 | :--- | :---: | ---: |
+| Main| — |Junyi|
 |prep|Joy|Joy|
 |campus-combat|TBD|Michael|
 |campus-other|TBD|Michael|
