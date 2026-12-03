@@ -1,4 +1,5 @@
-# UCLA Halloween Horror — Group 49 prototype
+#TESTING 
+#UCLA Halloween Horror — Group 49 prototype
 # In RStudio, set the working directory to this folder
 # (Session > Set Working Directory > To Source File Location),
 # source this file, then run play_game() in the Console.
