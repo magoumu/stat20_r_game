@@ -5,10 +5,17 @@
 # prep.R: Run the whole prep phase.
 # Input: player. Return: the updated player list.
 run_prep <- function(player) {
+  
+  cat("\nWelcome to our text-based adventure game, UCLA Halloween Horror Night!\n")
+  cat("\nYou are a UCLA student living in the dorm. However, your campus is flooded with monsters!\n")
+  cat("\nCRAZYYYYYY... How can we survive in this case?\n")
+  cat("\nLet us prepare to defeat the monsters! You will have 3 rounds to prepare.\n")
+  cat("\nHere is your status before the prep rounds:\n")
+  
   #show status
   show_status(player)
   
-  cat("\nYou start on the Hill.\n")
+  cat("\nLet's start preparing! You start on the Hill.\n")
   
   #Repeat for player to prepare
   for (i in seq_len(PREP_ROUNDS)){
@@ -42,8 +49,12 @@ visit_location <- function(player, location) {
   
   #Find items available at that location
   available_items <- prep_perks[prep_perks$location == location, ]
+  cat(available_items)
   
   #Let the player shop
   player <- run_shop(player, available_items)
   player
+  
+  cat("\nYour current status:\n")
+  show_status(player)
 }
