@@ -1,4 +1,4 @@
-# UCLA Halloween Horror - STATS 20 Group 49
+# UCLA Halloween Horror Night - STATS 20 Group 49
 # Seongwoo Choi (UID 706984104), Joy Rui Xi Lim (UID 106984220), Junyi Li(UID 506942191), and Michael Mu (UID 906648946)
 # In RStudio, source this file and enter play_game() in the Console.
 
@@ -162,7 +162,7 @@ run_shop <- function(player, items) {
 # main.R: Connect the phases and pass the updated player forward.
 # run_campus() and run_finale() both return list(player = , outcome = ).
 play_game <- function() {
-  cat("UCLA Halloween Horror\n")
+  cat("UCLA Halloween Horror Night\n")
   player <- run_prep(new_player())
 
   result <- run_campus(player)
@@ -172,7 +172,7 @@ play_game <- function() {
   }
 
   if (result$outcome == "win") {
-    cat("\nYou survived UCLA Halloween Horror!\n")
+    cat("\nYou survived UCLA Halloween Horror Night!\n")
   } else {
     cat("\nGame over.\n")
   }
@@ -295,7 +295,7 @@ monsters <- data.frame(
     "A ghoul drifts through the flyer crowd on Bruin Walk.",
     "A fake mascot shape-shifted from the Bruin Bear Statue."
   ),
-  hp           = c(40L, 60L,  80L),
+  hp           = c(30L, 40L,  70L),
   atk          = c(12L, 16L,  20L),
   def          = c(0L,  10L,  15L),
   spd          = c(90L, 110L, 120L),
@@ -319,7 +319,7 @@ campus_buffs <- data.frame(
     "You got food. You have more energy.",
     "You didn't bring an umbrella. You need to move slower to avoid the puddles."
   ),
-  hp          = c(0L,                0L,            0L,              0L,                5L,           0L),
+  hp          = c(0L,                0L,            0L,              0L,                10L,           0L),
   max_hp      = c(0L,                0L,            0L,              0L,                0L,           0L),
   atk         = c(4L,                0L,            0L,              0L,                2L,           0L),
   def         = c(0L,                0L,            0L,              -5L,               0L,           0L),
@@ -409,7 +409,7 @@ shop_items <- data.frame(
     "Speed you up.",
     "Pain pain go away."
   ),
-  hp          = c(40L,             0L,             0L,              0L),
+  hp          = c(40L,             0L,             0L,              5L),
   max_hp      = c(0L,              0L,             0L,              0L),
   atk         = c(0L,              0L,             0L,              0L),
   def         = c(0L,              0L,             0L,              10L),
