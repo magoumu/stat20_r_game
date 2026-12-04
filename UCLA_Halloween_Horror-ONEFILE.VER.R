@@ -2,43 +2,39 @@
 # Seongwoo Choi, Joy Rui Xi Lim, Junyi Li, and Michael Mu
 # In RStudio, source this file and enter play_game() in the Console.
 
+# Generative AI was used in this project to combine 
+# and format code files, and enhance annotation text. 
+
 # ---- main.R ----
 # main.R: Stat names shared by the player and the data tables.
+
+STAT_COLS <- c("hp", "max_hp", "atk", "def", "spd", "luck")
 # In prep_perks, campus_buffs, and shop_items these columns are changes
 # that apply_effect() adds to the player.
 # In monsters and bosses, hp, atk, def, and spd are the enemy's own stats.
 # Every stat is a whole number (integer) at all times.
-STAT_COLS <- c("hp", "max_hp", "atk", "def", "spd", "luck")
 
-# main.R: What one point of LUCK is worth. It is added to the chance in
-# luck_check() and to the size of an effect in luck_scale(): 0.05 means
-# 5 percentage points more flee and crit chance, and buffs 5% bigger.
-# A placeholder for Texts & Numbers to set.
-LUCK_STEP <- 0.05
+LUCK_STEP <- 0.05 # How much one point of luck ++flee & crit chance
 
-# main.R: Whether pause() waits for Enter after a scene-setting line, so the
-# text does not all arrive at once. Set it to FALSE to skip every pause.
+# pause toggle
 PAUSE_FOR_ENTER <- TRUE
 
-# main.R: Wait until the player presses Enter. Outside an interactive
-# session readline() returns at once, so Rscript runs are not held up.
-# Return: nothing.
 pause <- function() {
+  # Usage: wait for enter after every event set scene
   if (PAUSE_FOR_ENTER) {
     readline("Press Enter to continue...")
   }
   invisible(NULL)
 }
 
-# main.R: Shared player state. Agree on new fields as a group.
-# The starting numbers are placeholders for Texts & Numbers to set.
+# Initialize an object with required player stats
 new_player <- function() {
   list(
-    hp = 100L,                 # Current hp. run_campus() resets it to max_hp
-    max_hp = 100L,             # Range 100 to 1000
+    hp = 100L,                 # Current hp. run_campus() init it to max_hp
+    max_hp = 100L,             # [100,1000]
     atk = 20L,                 # Median of the random damage of one hit
     def = 0L,                  # Percent of incoming damage blocked
-    spd = 100L,                # Turn order in fights, length of the campus walk
+    spd = 100L,                # Turn order, length of the campus walk
     luck = 0L,                 # Flee success, crit rate, size of event effects
     money = 10L,               # Mostly for prep perks. Campus shops are rare
     inventory = character(0),  # Item and perk names
@@ -46,12 +42,7 @@ new_player <- function() {
   )
 }
 
-# main.R: Show a numbered menu and return a valid choice.
-# Input: options = every option of the menu. show = one TRUE or FALSE per
-#        option. Only the TRUE ones are printed, numbered from 1.
-# Return: the position of the chosen option in options, hidden ones counted.
-#         So ask_choice(c("Attack", "Flee", "Use item"), c(TRUE, FALSE, TRUE))
-#         prints "1. Attack" and "2. Use item" and returns 3 for "Use item".
+# Interface to ask user which option they are choosing
 ask_choice <- function(options, show = rep(TRUE, length(options))) {
   shown <- which(show)
   numbers <- seq_along(shown)
@@ -69,8 +60,7 @@ ask_choice <- function(options, show = rep(TRUE, length(options))) {
   }
 }
 
-# main.R: Print the player's current stats and money.
-# Input: player. Return: nothing, it only prints.
+# Print the player's current stats and money.
 show_status <- function(player) {
   # Empty lists print as "none" instead of a blank.
   list_or_none <- function(x) if (length(x) > 0L) paste(x, collapse = ", ") else "none"
@@ -86,10 +76,6 @@ show_status <- function(player) {
 }
 
 # main.R: Add one row of stat changes to the player.
-# Input: player. effect = one row of prep_perks, campus_buffs, or shop_items.
-#        scale = multiplier for the size of the change. 1 means as written
-#        in the table. See luck_scale().
-# Return: the updated player list.
 apply_effect <- function(player, effect, scale = 1) {
   for (stat in STAT_COLS) {
     player[[stat]] <- player[[stat]] + as.integer(round(effect[[stat]] * scale))
@@ -121,11 +107,7 @@ luck_check <- function(player, base_chance) {
   runif(1) < chance
 }
 
-# main.R: One shop visit, shared by prep locations and campus shop events.
-# Input: player. items = rows of prep_perks or shop_items to put on sale.
-# At most one purchase per call: return after a purchase or after Leave.
-# Cost-0 prep perks are paid for with the prep round, so they must not repeat.
-# Return: the updated player list.
+# main.R: shop visit
 run_shop <- function(player, items) {
   # Hide cost-0 perks the player already has. Everything else can be bought
   # again, for example a second First Aid Kit.
@@ -152,7 +134,7 @@ run_shop <- function(player, items) {
     player$money <- player$money - item$cost
     player$inventory <- c(player$inventory, item$name)
 
-    # Consumable rows are used later, in a fight, by use_item() in combat.R,
+    # Consumable rows are used later, in a fight, by use_item(),
     # so their stats are not added now.
     if (item$consumable) {
       cat("You bought ", item$name, ". It is in your inventory.\n", sep = "")
@@ -189,12 +171,13 @@ play_game <- function() {
   invisible(result)
 }
 
-# ---- prep_data.R ----
+# ---- DATA: prep_data.R ----
 # prep_data.R: Level data for the prep phase. No functions in this file.
 # prep.R reads these tables. Add or rebalance content here, not in prep.R.
 # All rows below are EXAMPLE ROWS to show the columns. Replace them.
 
-# MICHAEL's NOTE: If you want to store prep data in a different format, you can do that. Just make sure to change prep.R to read it correctly.
+# MICHAEL's NOTE: If you want to store prep data in a different format,
+# you can do that. Just make sure to change prep.R to read it correctly.
 
 # How many prep actions the player gets before heading to campus.
 PREP_ROUNDS <- 3L
@@ -211,7 +194,7 @@ prep_locations <- data.frame(
 )
 
 # One row per perk on offer.
-# location must match a value in prep_locations$location.
+# location !!!must!!! match a value in prep_locations$location.
 # cost is paid from player$money. Use 0 for perks that only cost a prep round.
 # The STAT_COLS columns are changes added to the player by apply_effect().
 # Leave hp at 0 here: current hp is set to max_hp when the campus walk starts,
@@ -247,7 +230,7 @@ prep_perks <- data.frame(
 # in prep_locations.
 stopifnot(prep_perks$location %in% prep_locations$location)
 
-# ---- campus_data.R ----
+# ---- DATA: campus_data.R ----
 # campus_data.R: Level data for the campus walk. No functions in this file.
 # campus.R and combat.R read these. Add or rebalance content here, not there.
 # All rows and numbers below are EXAMPLES to show the format. Replace them.
@@ -298,8 +281,6 @@ LUCKY_TAIL <- 0.05
 CHOICES_SHOWN     <- 2L
 EXTRA_CHOICE_PERK <- "Fortune Cookie"
 
-# One row per monster. hp, atk, def, and spd are the monster's own stats.
-# def is a percent of incoming damage blocked.
 # One row of this table is passed to fight() as the enemy.
 monsters <- data.frame(
   name         = c("Campus Zombie", "Bruin Walk Ghoul", "Joel Bruin"),
@@ -430,7 +411,7 @@ shop_items <- data.frame(
   luck        = c(0L,              0L,             0L,              0L)
 )
 
-# ---- finale_data.R ----
+# ---- DATA: finale_data.R ----
 # finale_data.R: Story, quiz and enemy data for the final encounter.
 # Keep the enemy columns compatible with combat.R.
 finale_intro <- c(
@@ -489,7 +470,7 @@ finale_loss <- c(
   "Your Halloween adventure ends in MS4000A."
 )
 
-# ---- prep.R ----
+# ---- LEVEL: prep.R ----
 # prep.R: The prep phase on the Hill.
 # Reads PREP_ROUNDS, prep_locations, and prep_perks from prep_data.R.
 # Uses ask_choice(), show_status(), and run_shop() from main.R.
@@ -551,7 +532,7 @@ visit_location <- function(player, location) {
   player
 }
 
-# ---- combat.R ----
+# ---- HELPER: combat.R ----
 # combat.R: One hostile encounter: fight() or flee().
 # Used by event_hostile() in campus.R and by run_finale().
 # Uses ask_choice(), luck_check(), luck_scale(), apply_effect(), and STAT_COLS
@@ -716,12 +697,7 @@ flee <- function(player) {
 
 # combat.R: The "Use item" option of a fight. Shows the whole inventory and
 # lets the player use one consumable item from it, or go back.
-# An item is consumable if its row in prep_perks or shop_items says so.
-# Using it applies its row with apply_effect() and removes it from the
-# inventory. fight() only calls this on the player's turn, and restarts the
-# turn order after that turn if the item changed spd.
-# Input: player.
-# Return: list(player = updated player, used = TRUE if an item was used).
+# Only use consumable items!!
 use_item <- function(player) {
   inventory <- player$inventory
   cat("Inventory:",
@@ -757,7 +733,6 @@ use_item <- function(player) {
 
 # combat.R: Print which stats changed between two versions of the player,
 # for example "  hp +40, spd -10". Prints nothing if none did.
-# Input: before and after = the player list. Return: nothing.
 show_stat_change <- function(before, after) {
   change <- unlist(after[STAT_COLS]) - unlist(before[STAT_COLS])
   changed <- change != 0
@@ -770,15 +745,6 @@ show_stat_change <- function(before, after) {
 }
 
 # combat.R: Damage of one hit.
-# The hit is drawn from a normal distribution whose median is atk and whose
-# standard deviation is DAMAGE_SD * atk. The defender's def then blocks a
-# percent of it.
-# Input: atk of the attacker, def of the defender (a percent), and the
-#        attacker's luck. Enemies have no luck, so leave it at 0 for them.
-# Return: list(damage = whole number, never less than MIN_DAMAGE,
-#              p      = cdf of the draw, between 0 and 1: the share of this
-#                       attacker's hits that would have been weaker,
-#              crit   = TRUE or FALSE).
 calc_damage <- function(atk, def, luck = 0L) {
   z <- rnorm(1)                      # one standard normal draw
   p <- pnorm(z)                      # where that draw sits in the distribution
@@ -804,9 +770,6 @@ calc_damage <- function(atk, def, luck = 0L) {
 # at the same time the player goes first, then the enemies in row order.
 # It always counts from the start of the fight, so call it once per fight,
 # not once per turn.
-# Input: player_spd. enemy_spd = one spd per enemy row. n_turns.
-# Return: whole-number vector of length n_turns. 0 means the player acts,
-#         1 means the first enemy row acts, 2 the second, and so on.
 turn_order <- function(player_spd, enemy_spd, n_turns) {
   # A spd of 0 or less would never act, so treat it as the slowest possible.
   spd <- pmax(c(player_spd, enemy_spd), 1L)
@@ -861,7 +824,7 @@ show_fight_hp <- function(player, enemy, enemy_max_hp) {
   invisible(NULL)
 }
 
-# ---- campus.R ----
+# ---- LEVEL: campus.R ----
 # campus.R: The walk from the Hill to MS4000A, one random event at a time.
 # Reads the settings and tables in campus_data.R.
 # Uses fight() and flee() from combat.R and ask_choice(), apply_effect(),
@@ -931,8 +894,6 @@ campus_shortcuts <- function(player) {
 # Each event is drawn from EVENT_TYPES with EVENT_WEIGHTS, and the plan is
 # drawn again until it has at least one event of every type and does not
 # start with a shop. So the weights hold, given those two rules.
-# Input: n = number of events, at least length(EVENT_TYPES).
-# Return: n values of EVENT_TYPES, in walk order.
 pick_event_type <- function(n) {
   if (n < length(EVENT_TYPES)) {
     stop("A walk needs at least ", length(EVENT_TYPES), " events, one of each type.")
@@ -948,8 +909,6 @@ pick_event_type <- function(n) {
 
 # campus.R: Turn up to n_skip random hostile events into shortcuts.
 # The last hostile event is never skipped, so every walk has a fight.
-# Input: types from pick_event_type(). n_skip from campus_shortcuts().
-# Return: types, with some "hostile" changed to "shortcut".
 add_shortcuts <- function(types, n_skip) {
   hostile_pos <- which(types == "hostile")
   n_skip <- min(n_skip, length(hostile_pos) - 1L)
@@ -966,8 +925,6 @@ add_shortcuts <- function(types, n_skip) {
 # a shuffled deck: no row comes up twice until every row has come up once.
 # If n is more than n_rows, the deck is shuffled again, and a row is never
 # dealt twice in a row across the reshuffle.
-# Input: n_rows = rows in the table. n = how many to deal.
-# Return: n row numbers.
 draw_rows <- function(n_rows, n) {
   rows <- integer(0)
 
@@ -994,12 +951,6 @@ event_shortcut <- function() {
 }
 
 # campus.R: Event type 1, a monster blocks the way. Fight or flee.
-# A win pays the monster's reward_money and one random buff, as written
-# (LUCK does not scale it). Fleeing gives a debuff, see flee() in combat.R.
-# A loss needs nothing here: run_campus() sees hp at 0.
-# Input: player. enemy = one monsters row. run_campus() passes rows from
-#        draw_rows() so monsters do not repeat. Left out, it is random.
-# Return: the updated player list.
 event_hostile <- function(player,
                           enemy = monsters[sample(nrow(monsters), 1), ]) {
   cat("\n", enemy$intro, "\n", sep = "")
@@ -1027,14 +978,6 @@ event_hostile <- function(player,
 }
 
 # campus.R: Event type 2, a prompt with buff options and debuff options.
-# The player sees CHOICES_SHOWN of the event's four options, or one more
-# with EXTRA_CHOICE_PERK. Exactly one shown option is a debuff and the rest
-# are buffs, so a third option raises the odds of a buff from 1/2 to 2/3.
-# Options are shuffled and only their text is shown, so the player cannot
-# tell which one is the debuff. The effect is revealed after the choice.
-# Input: player. event = one choice_events row. run_campus() passes rows
-#        from draw_rows() so events do not repeat. Left out, it is random.
-# Return: the updated player list.
 event_choice <- function(player,
                          event = choice_events[sample(nrow(choice_events), 1), ]) {
   cat("\n", event$prompt, "\n", sep = "")
@@ -1078,7 +1021,6 @@ event_choice <- function(player,
 }
 
 # campus.R: Event type 3, a rare shop appears.
-# Input: player. Return: the updated player list.
 event_shop <- function(player) {
   cat("\nA vendor has set up a stall on Bruin Walk, somehow still open for business.\n")
   pause()
@@ -1090,7 +1032,7 @@ event_shop <- function(player) {
   run_shop(player, on_sale)
 }
 
-# ---- finale.R ----
+# ---- LEVEL: finale.R ----
 # finale.R: Run the final scene, optional quiz, and simultaneous boss fight.
 # Uses shared helpers from main.R and fight() from combat.R.
 

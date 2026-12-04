@@ -5,12 +5,10 @@
 
 ## Objective
 
-We are creating a terminal text-based R mini game. GUI is not needed.
+We are creating a console text-based R mini game.
 
-This game has two phases: prep and fight. You are a UCLA student living on the hill. Use your “prep”
-rounds in workouts and food, and purchase supplies in the residential area to gain powers, perks, and options.
-
-Then, you go to school only to find the campus flooded with monsters. Use your perks and powers to defeat the monsters and reach MS4000A, where you confront the Superhuman Yoshua and his soldier Mighty Erik.
+This game has three levels: prep, campus and finale. You are a UCLA student living on the hill. Use your “prep”
+rounds in workouts and food, and purchase supplies in the residential area to gain powers, perks, and options. Then, you go to school only to find the campus flooded with monsters. Use your perks and powers to defeat the monsters and reach MS4000A, where you confront the Superhuman Yoshua and his soldier Mighty Erik.
 
 ## Game Structure
 
@@ -119,7 +117,7 @@ Changes to shared code in `main.R`:
 - `apply_effect()`, `luck_scale()`, and `luck_check()` are now written. They were stubs, and combat needs them.
 - New setting `LUCK_STEP`: what one point of LUCK is worth. It is added to flee and crit chance, and it changes the size of buffs and debuffs.
 
-#### FOR COLLABORATORS (11.27):
+#### NOTEWORTHY STUFF:
 
 - A failed flee attempt costs the turn and nothing else. This was listed as a group decision.
 - An item's effect is permanent, like every other stat change.
@@ -136,6 +134,19 @@ All of these numbers need to be balanced.
 | `LUCK_STEP` | `main.R` | 0.05 | One LUCK point = 5 percentage points |
 
 With the example numbers, the starting player always beats the Campus Zombie and always loses to both bosses together.
+
+### Finale: The Final Exam of Survival
+
+The player enters MS4000A and confronts Mighty Erik, Yoshua's soldier, and Superhuman Yoshua in a simultaneous battle. Erik is slower and more defensive; Yoshua is faster and deals more damage. Before the fight, the player can answer one randomly selected R question. Answer options are shuffled. A correct answer grants Final Exam Confidence (+20 HP, capped at max_hp, and +4 ATK). A wrong answer or skipping the question does not reduce any stats.
+
+| Boss | HP | ATK | DEF (%) | SPD |
+|---|---:|---:|---:|---:|
+| Mighty Erik | 65 | 13 | 20 | 85 |
+| Superhuman Yoshua | 75 | 18 | 5 | 115 |
+
+`finale_data.R` stores story text, the question bank, the reward, and boss stats. `finale.R` handles the quiz and scene, applies rewards through `apply_effect()`, and calls the existing `fight(player, bosses, can_flee = FALSE)` once. No changes to the shared combat engine or player fields are needed. The function returns the existing fight result with `player` and `outcome`.
+
+The values are provisional and should be tested against the final prep and campus balance. The test script is optional and separate from gameplay. Run `source("test_finale.R")` in the project directory to check the quiz branches, both boss rows, and win/loss outcomes with mocks, then estimate win rates using the actual combat engine. The automated strategy attacks one boss at a time and does not use consumables. The R tests have not yet been executed in RStudio.
 
 ## How to Pull This Off
 
