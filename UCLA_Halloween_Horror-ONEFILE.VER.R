@@ -509,6 +509,12 @@ run_prep <- function(player) {
     location <- prep_locations$location[choice]
     
     player <- visit_location(player, location)
+    
+    if(i < PREP_ROUNDS){
+      cat("\nYour current status:")
+      show_status(player)
+      cat("\n")
+    }
   }
 
   cat("Your preparation is complete. Time to head to campus! \n")
@@ -532,9 +538,6 @@ visit_location <- function(player, location) {
   #Let the player shop
   player <- run_shop(player, available_items)
  
-  
-  cat("\nYour current status:\n")
-  show_status(player)
   player
 }
 
