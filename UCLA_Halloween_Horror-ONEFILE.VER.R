@@ -1,9 +1,18 @@
 # UCLA Halloween Horror - STATS 20 Group 49
-# Seongwoo Choi, Joy Rui Xi Lim, Junyi Li, and Michael Mu
+# Seongwoo Choi (UID 706984104), Joy Rui Xi Lim (UID 106984220), Junyi Li(UID 506942191), and Michael Mu (UID 906648946)
 # In RStudio, source this file and enter play_game() in the Console.
 
 # Generative AI was used in this project to combine 
 # and format code files, and enhance annotation text. 
+
+# main.R: Junyi Li, Michael Mu
+# DATA: prep_data.R: Joy Rui Xi Lim
+# DATA: campus_data.R: Michael Mu, Joy Rui Xi Lim
+# DATA: finale_data.R: Seongwoo Choi
+# LEVEL: prep.R: Joy Rui Xi Lim
+# HELPER: combat.R: Michael Mu
+# LEVEL: campus.R: Michael Mu
+# LEVEL: finale.R: Seongwoo Choi
 
 # ---- main.R ----
 # main.R: Stat names shared by the player and the data tables.
@@ -175,9 +184,6 @@ play_game <- function() {
 # prep_data.R: Level data for the prep phase. No functions in this file.
 # prep.R reads these tables. Add or rebalance content here, not in prep.R.
 # All rows below are EXAMPLE ROWS to show the columns. Replace them.
-
-# MICHAEL's NOTE: If you want to store prep data in a different format,
-# you can do that. Just make sure to change prep.R to read it correctly.
 
 # How many prep actions the player gets before heading to campus.
 PREP_ROUNDS <- 3L
